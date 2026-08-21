@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THI THỬ TỐT NGHIỆP THPT - MÔN CÔNG NGHỆ (NÔNG NGHIỆP)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts Inter & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        agri: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .pulse-warning {
+            animation: pulse-red 1.5s infinite;
+        }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-agri-200 selection:text-agri-900">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-emerald-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showHome()">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-xl font-bold">
+                    🌱
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight tracking-wide text-emerald-100">THI THỬ TỐT NGHIỆP THPT</h1>
+                    <p class="text-xs text-emerald-300 font-medium tracking-wide">MÔN CÔNG NGHỆ – ĐỊNH HƯỚNG NÔNG NGHIỆP</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Action Buttons -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button onclick="app.switchTab('stats')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-800 hover:bg-emerald-700 transition flex items-center gap-1.5 border border-emerald-700">
+                    <i class="fa-solid fa-chart-line text-emerald-300"></i>
+                    <span class="hidden md:inline">Thống Kê</span>
+                </button>
+                <button onclick="app.switchTab('leaderboard')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-800 hover:bg-emerald-700 transition flex items-center gap-1.5 border border-emerald-700">
+                    <i class="fa-solid fa-trophy text-amber-300"></i>
+                    <span class="hidden md:inline">Xếp Hạng</span>
+                </button>
+                <button onclick="app.openAdminModal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 transition flex items-center gap-1.5 border border-amber-500/40">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <span class="hidden sm:inline">Quản Trị</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+        <!-- VIEW 1: HOME / REGISTRATION -->
+        <section id="view-home" class="space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+                <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 p-6 sm:p-10 text-white relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl">🌾</div>
+                    <div class="relative z-10">
+                        <span class="inline-block px-3 py-1 bg-emerald-500/30 text-emerald-200 rounded-full text-xs font-semibold mb-3 border border-emerald-400/30">
+                            Chương Trình Giáo Dục Phổ Thông THPT
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">Hệ Thống Thi Thử Tốt Nghiệp THPT</h2>
+                        <p class="text-emerald-100 text-sm sm:text-base font-light max-w-2xl">
+                            Môn Công Nghệ – Định hướng Nông Nghiệp. Đề thi cấu trúc chuẩn gồm 24 câu trắc nghiệm đơn và 04 câu đúng/sai nhiều ý.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-10 grid md:grid-cols-12 gap-8">
+                    <!-- Exam Details Info -->
+                    <div class="md:col-span-5 space-y-4 border-b md:border-b-0 md:border-r border-slate-100 md:pr-6 pb-6 md:pb-0">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info text-emerald-600"></i> Thông Tin Kỳ Thi
+                        </h3>
+                        
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                                <span class="text-slate-500"><i class="fa-regular fa-clock mr-2 text-emerald-600"></i>Thời gian làm bài:</span>
+                                <span class="font-bold text-slate-800" id="info-time">50 Phút</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                                <span class="text-slate-500"><i class="fa-solid fa-list-check mr-2 text-emerald-600"></i>Số câu hỏi:</span>
+                                <span class="font-bold text-slate-800" id="info-count">28 Câu (40 ý)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                                <span class="text-slate-500"><i class="fa-solid fa-square-poll-vertical mr-2 text-emerald-600"></i>Thang điểm:</span>
+                                <span class="font-bold text-slate-800">10.0 Điểm</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl">
+                                <span class="text-slate-500"><i class="fa-solid fa-certificate mr-2 text-emerald-600"></i>Hình thức:</span>
+                                <span class="font-bold text-slate-800">Trắc nghiệm Online</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-xs text-emerald-800 space-y-1">
+                            <p class="font-bold"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Lưu ý làm bài:</p>
+                            <p>• Phần I: 24 câu hỏi trắc nghiệm 4 lựa chọn (0.25đ/câu).</p>
+                            <p>• Phần II: 4 câu hỏi Đúng/Sai (Mỗi câu 4 ý, chấm theo quy chuẩn THPT).</p>
+                        </div>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <div class="md:col-span-7 space-y-5">
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-emerald-600"></i> Thông Tin Học Sinh
+                        </h3>
+
+                        <form id="student-form" onsubmit="app.startExam(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Họ và tên học sinh <span class="text-rose-500">*</span></label>
+                                <input type="text" id="input-fullname" required placeholder="Ví dụ: Nguyễn Văn An" 
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Lớp học <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="input-class" required placeholder="Ví dụ: 12A1" 
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Số báo danh / Mã HS <span class="text-rose-500">*</span></label>
+                                    <input type="text" id="input-sbd" required placeholder="Ví dụ: 120102" 
+                                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Trường / Đơn vị <span class="text-rose-500">*</span></label>
+                                <input type="text" id="input-school" required placeholder="Ví dụ: THPT Chuyên Nguyễn Trãi" 
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm transition">
+                            </div>
+
+                            <div id="form-error" class="hidden p-3 bg-rose-50 border border-rose-200 text-rose-600 rounded-xl text-xs flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+                                <span id="form-error-msg">Vui lòng điền đầy đủ các thông tin để tiếp tục!</span>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/30 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> BẮT ĐẦU LÀM BÀI
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: EXAM WORKSTATION -->
+        <section id="view-exam" class="hidden space-y-6">
+            <!-- Top Status Bar -->
+            <div class="glass-panel rounded-2xl p-4 shadow-sm sticky top-18 z-30 border border-slate-200/80">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                                <span id="exam-student-name">--</span>
+                                <span id="exam-student-class" class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md font-normal">--</span>
+                            </div>
+                            <div class="text-xs text-slate-500" id="exam-student-school">--</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Countdown Timer -->
+                    <div id="timer-badge" class="flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 transition-colors">
+                        <i class="fa-regular fa-clock text-emerald-600 text-lg"></i>
+                        <span class="text-xs uppercase font-semibold text-slate-500 hidden sm:inline">Thời gian còn lại:</span>
+                        <span id="timer-display" class="font-mono text-xl font-extrabold text-slate-800">50:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Layout: Left Questions Panel, Right Navigation Panel -->
+            <div class="grid lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Questions Column -->
+                <div class="lg:col-span-8 space-y-6" id="questions-container">
+                    <!-- Questions will be injected dynamically by JS -->
+                </div>
+
+                <!-- Right Question Sheet Navigation Sidebar -->
+                <div class="lg:col-span-4 sticky top-36">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-grid-2 text-emerald-600"></i> Danh Sách Câu Hỏi
+                            </h3>
+                            <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                                Đã làm: <span id="stats-answered">0</span>/<span id="stats-total">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress indicator -->
+                        <div class="space-y-1">
+                            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                <div id="progress-bar-fill" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                                <span>Chưa hoàn thành: <b id="stats-unanswered" class="text-amber-600">0</b></span>
+                                <span id="stats-percent">0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Color Legend -->
+                        <div class="flex items-center justify-around text-xs text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-md bg-slate-200 border border-slate-300"></span> Chưa chọn
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-md bg-emerald-500"></span> Đã chọn
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-md bg-amber-400 ring-2 ring-amber-200"></span> Đang xem
+                            </div>
+                        </div>
+
+                        <!-- Grid Sheet -->
+                        <div class="space-y-4 max-h-[380px] overflow-y-auto custom-scrollbar pr-1">
+                            <div>
+                                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phần I: Trắc Nghiệm Đơn (1 - 24)</div>
+                                <div id="grid-part-1" class="grid grid-cols-6 gap-2">
+                                    <!-- Buttons JS injected -->
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Phần II: Đúng / Sai (25 - 28)</div>
+                                <div id="grid-part-2" class="grid grid-cols-4 gap-2">
+                                    <!-- Buttons JS injected -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MANDATORY SIDE-BY-SIDE ACTION BUTTONS -->
+                        <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3">
+                            <button onclick="app.confirmReset()" type="button" class="py-3 px-4 rounded-xl border-2 border-slate-300 hover:border-slate-400 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-rotate-left text-slate-500"></i> LÀM LẠI
+                            </button>
+                            <button onclick="app.confirmSubmit()" type="button" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-check"></i> NỘP BÀI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: RESULT & PERFORMANCE REPORT -->
+        <section id="view-result" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <!-- Result Banner -->
+                <div id="result-banner" class="p-8 text-center text-white bg-gradient-to-br from-emerald-800 to-teal-900 relative">
+                    <div id="result-badge-emoji" class="text-6xl mb-2 animate-bounce">🎉</div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-1">KẾT QUẢ BÀI THI TỐT NGHIỆP</h2>
+                    <p class="text-emerald-200 text-sm" id="result-student-info">Nguyễn Văn A - Lớp 12A1</p>
+                    
+                    <div class="mt-6 inline-flex flex-col items-center justify-center bg-white/10 backdrop-blur-md px-8 py-4 rounded-2xl border border-white/20">
+                        <span class="text-xs text-emerald-200 uppercase font-semibold tracking-wider">Điểm Số Đạt Được</span>
+                        <div class="text-5xl font-black tracking-tight text-amber-300 mt-1" id="result-score">0.0<span class="text-2xl text-white/80 font-normal">/10</span></div>
+                    </div>
+
+                    <p id="result-evaluation-text" class="mt-4 text-base font-semibold text-emerald-100 max-w-xl mx-auto">
+                        "Xuất sắc! Em đã nắm rất tốt kiến thức môn Công Nghệ Nông Nghiệp."
+                    </p>
+                </div>
+
+                <!-- Stats Breakdown & Chart Grid -->
+                <div class="p-6 sm:p-8 space-y-8">
+                    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 text-center">
+                            <span class="text-slate-500 text-xs font-semibold block">Tổng Số Câu</span>
+                            <span class="text-2xl font-bold text-slate-800" id="res-total-q">28</span>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200/80 text-center">
+                            <span class="text-emerald-600 text-xs font-semibold block">Số Ý/Câu Đúng</span>
+                            <span class="text-2xl font-bold text-emerald-700" id="res-correct-q">0</span>
+                        </div>
+                        <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200/80 text-center">
+                            <span class="text-rose-600 text-xs font-semibold block">Số Ý/Câu Sai</span>
+                            <span class="text-2xl font-bold text-rose-700" id="res-wrong-q">0</span>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200/80 text-center">
+                            <span class="text-amber-600 text-xs font-semibold block">Thời Gian Làm Bài</span>
+                            <span class="text-2xl font-bold text-amber-700" id="res-time-spent">00:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Visual Chart & Breakdown -->
+                    <div class="grid md:grid-cols-12 gap-6 items-center bg-slate-50 p-6 rounded-2xl border border-slate-200/60">
+                        <div class="md:col-span-5 flex justify-center">
+                            <div class="w-48 h-48 relative">
+                                <canvas id="resultChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="md:col-span-7 space-y-3">
+                            <h4 class="font-bold text-slate-800 text-base">Phân Tích Tỷ Lệ Đạt Được</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between items-center p-2 rounded-lg bg-white">
+                                    <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Trả lời đúng:</span>
+                                    <span class="font-bold text-emerald-600" id="chart-correct-count">0</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 rounded-lg bg-white">
+                                    <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Trả lời sai:</span>
+                                    <span class="font-bold text-rose-600" id="chart-wrong-count">0</span>
+                                </div>
+                                <div class="flex justify-between items-center p-2 rounded-lg bg-white">
+                                    <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-slate-300"></span> Bỏ trống:</span>
+                                    <span class="font-bold text-slate-500" id="chart-blank-count">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+                        <button onclick="app.showReviewMode()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-book-open"></i> 📖 XEM LẠI BÀI LÀM & LỜI GIẢI
+                        </button>
+                        <button onclick="app.resetToHome()" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate-right"></i> VỀ TRANG CHỦ / LÀM LẠI BÀI THI
+                        </button>
+                    </div>
+
+                    <!-- Detailed Answer Review Container (Initially Hidden until requested or toggled) -->
+                    <div id="review-container" class="hidden space-y-6 pt-6 border-t border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-check text-emerald-600"></i> CHI TIẾT LỜI GIẢI VÀ ĐÁP ÁN
+                        </h3>
+                        <div id="review-questions-list" class="space-y-6">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: PARTICIPATION STATISTICS -->
+        <section id="view-stats" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-emerald-600"></i> THỐNG KÊ HỌC SINH THAM GIA THI
+                        </h2>
+                        <p class="text-slate-500 text-xs sm:text-sm">Dữ liệu được cập nhật tự động từ lưu trữ hệ thống</p>
+                    </div>
+                    <button onclick="app.exportStatsToCSV()" class="px-4 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel"></i> Xuất File Excel/CSV
+                    </button>
+                </div>
+
+                <!-- Stats summary cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="text-xs text-slate-500 font-medium">Tổng Học Sinh Tham Gia</span>
+                        <div class="text-2xl font-extrabold text-slate-800 mt-1" id="stat-total-students">0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <span class="text-xs text-emerald-700 font-medium">Đã Hoàn Thành</span>
+                        <div class="text-2xl font-extrabold text-emerald-700 mt-1" id="stat-completed-students">0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                        <span class="text-xs text-amber-700 font-medium">Đang Làm Bài</span>
+                        <div class="text-2xl font-extrabold text-amber-700 mt-1" id="stat-active-students">0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+                        <span class="text-xs text-teal-700 font-medium">Điểm Trung Bình</span>
+                        <div class="text-2xl font-extrabold text-teal-800 mt-1" id="stat-avg-score">0.0</div>
+                    </div>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl">
+                    <div class="flex items-center gap-2 flex-grow max-w-xs">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm ml-2"></i>
+                        <input type="text" id="stats-search-input" onkeyup="app.filterStatsTable()" placeholder="Tìm theo tên, lớp, SBD..." 
+                            class="w-full bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-500">Lọc trạng thái:</span>
+                        <select id="stats-filter-status" onchange="app.filterStatsTable()" class="bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none font-medium">
+                            <option value="all">Tất cả</option>
+                            <option value="Hoàn thành">Đã hoàn thành</option>
+                            <option value="Đang làm">Đang làm</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Participation Table -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider font-semibold">
+                            <tr>
+                                <th class="p-3.5">STT</th>
+                                <th class="p-3.5">Họ và tên</th>
+                                <th class="p-3.5">Lớp</th>
+                                <th class="p-3.5">SBD</th>
+                                <th class="p-3.5">Trường</th>
+                                <th class="p-3.5 cursor-pointer" onclick="app.sortStatsTable('score')">Điểm <i class="fa-solid fa-sort"></i></th>
+                                <th class="p-3.5">Thời gian</th>
+                                <th class="p-3.5">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-table-body" class="divide-y divide-slate-200 text-slate-700 bg-white">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: LEADERBOARD -->
+        <section id="view-leaderboard" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="inline-block p-3 bg-amber-100 text-amber-600 rounded-full text-2xl">🏆</div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">BẢNG XẾP HẠNG THI THỬ</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Top học sinh có điểm số cao nhất và thời gian làm bài tối ưu nhất</p>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gradient-to-r from-amber-50 to-orange-50 text-amber-900 text-xs uppercase font-bold tracking-wider">
+                            <tr>
+                                <th class="p-3.5 text-center">Hạng</th>
+                                <th class="p-3.5">Họ và tên</th>
+                                <th class="p-3.5">Lớp</th>
+                                <th class="p-3.5">Trường</th>
+                                <th class="p-3.5 text-center">Điểm Số</th>
+                                <th class="p-3.5 text-center">Thời Gian</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-table-body" class="divide-y divide-slate-100">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TEACHER / ADMIN MODAL DEDICATED MANAGEMENT AREA -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <!-- Modal Header -->
+            <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <span class="p-2 bg-amber-500/20 text-amber-400 rounded-lg text-lg">⚙️</span>
+                    <div>
+                        <h3 class="font-bold text-base">KHU VỰC QUẢN TRỊ & QUẢN LÝ ĐỀ THI</h3>
+                        <p class="text-xs text-slate-400">Dành cho Giáo viên môn Công Nghệ</p>
+                    </div>
+                </div>
+                <button onclick="app.closeAdminModal()" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-grow space-y-6">
+                
+                <!-- Admin Tabs -->
+                <div class="flex border-b border-slate-200 space-x-4">
+                    <button onclick="app.switchAdminTab('overview')" id="admin-tab-overview-btn" class="pb-3 text-sm font-bold border-b-2 border-emerald-600 text-emerald-600">
+                        <i class="fa-solid fa-chart-column mr-1"></i> Tổng Quan & Phân Bố Điểm
+                    </button>
+                    <button onclick="app.switchAdminTab('bank')" id="admin-tab-bank-btn" class="pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+                        <i class="fa-solid fa-database mr-1"></i> Ngân Hàng Câu Hỏi (<span id="admin-q-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- Admin Tab 1: Overview & Distribution Charts -->
+                <div id="admin-tab-overview" class="space-y-6">
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 font-semibold">Tỷ lệ đạt (>= 5.0)</span>
+                            <div class="text-2xl font-bold text-emerald-600 mt-1" id="admin-pass-rate">0%</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 font-semibold">Điểm Cao Nhất</span>
+                            <div class="text-2xl font-bold text-amber-600 mt-1" id="admin-high-score">0.0</div>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs text-slate-500 font-semibold">Điểm Thấp Nhất</span>
+                            <div class="text-2xl font-bold text-rose-600 mt-1" id="admin-low-score">0.0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800">Phân Bố Điểm Số Học Sinh</h4>
+                        <div class="h-64 relative">
+                            <canvas id="scoreDistChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab 2: Question Bank Manager -->
+                <div id="admin-tab-bank" class="hidden space-y-4">
+                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                        <span class="text-xs text-slate-600 font-medium">Danh sách các câu hỏi trong đề thi Công Nghệ - Nông Nghiệp</span>
+                        <button onclick="app.resetDefaultQuestions()" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-xs font-bold transition">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i> Khôi phục câu hỏi gốc
+                        </button>
+                    </div>
+
+                    <div id="admin-questions-list" class="space-y-3 max-h-[400px] overflow-y-auto custom-scrollbar pr-2">
+                        <!-- Questions JS injected -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-end">
+                <button onclick="app.closeAdminModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODALS (FOR RESET AND SUBMIT) -->
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl font-bold mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="text-center space-y-1">
+                <h3 class="font-bold text-slate-800 text-lg">Xác Nhận Làm Lại Bài?</h3>
+                <p class="text-xs text-slate-500">
+                    Bạn có chắc chắn muốn làm lại bài? Toàn bộ đáp án đã chọn hiện tại sẽ bị xóa và đồng hồ đếm ngược sẽ khởi động lại từ đầu.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="app.closeResetModal()" class="py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-700 hover:bg-slate-100">
+                    HỦY BỎ
+                </button>
+                <button onclick="app.executeReset()" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md">
+                    ĐỒNG Ý LÀM LẠI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Confirmation Modal -->
+    <div id="submit-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold mx-auto">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+            <div class="text-center space-y-2">
+                <h3 class="font-bold text-slate-800 text-lg">Xác Nhận Nộp Bài Thi?</h3>
+                <p id="submit-warning-text" class="text-xs text-slate-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200 font-medium">
+                    Bạn còn <b id="modal-unanswered-count" class="text-rose-600">0</b> câu chưa trả lời. Bạn có chắc chắn muốn nộp bài ngay bây giờ?
+                </p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="app.closeSubmitModal()" class="py-2.5 rounded-xl border border-slate-300 font-bold text-xs text-slate-700 hover:bg-slate-100">
+                    QUAY LẠI LÀM BÀI
+                </button>
+                <button onclick="app.executeSubmit()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md">
+                    XÁC NHẬN NỘP BÀI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-xs mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p class="font-semibold text-slate-300">HỆ THỐNG THI THỬ TỐT NGHIỆP THPT – MÔN CÔNG NGHỆ NÔNG NGHIỆP</p>
+            <p>Hệ thống tự động chấm điểm, phân tích kết quả & lưu trữ theo định chuẩn Bộ GD&ĐT.</p>
+        </div>
+    </footer>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        // ORIGINAL QUESTION BANK - HIGH SCHOOL TECHNOLOGY (AGRICULTURAL ORIENTATION)
+        const DEFAULT_QUESTIONS = [
+            // PART I: SINGLE CHOICE (24 QUESTIONS)
+            {
+                id: 1,
+                part: 1,
+                type: "single",
+                question: "Vì sao phải kiểm tra chất lượng nước định kỳ trong ao nuôi thủy sản?",
+                options: [
+                    "Để dự đoán thời tiết.",
+                    "Để bổ sung lượng nước trong ao.",
+                    "Để kịp thời phát hiện và xử lý những biến đổi bất lợi ảnh hưởng đến vật nuôi.",
+                    "Để định lượng thức ăn cần bổ sung cho cá."
+                ],
+                answer: 2, // C (0-indexed)
+                explanation: "Kiểm tra chất lượng nước định kỳ nhằm phát hiện sớm các biến đổi về nhiệt độ, pH, lượng oxy hòa tan... để có biện pháp xử lý kịp thời, đảm bảo môi trường an toàn cho thủy sản."
+            },
+            {
+                id: 2,
+                part: 1,
+                type: "single",
+                question: "Phát biểu nào đúng khi nói về vai trò của thủy sản đối với đời sống con người?",
+                options: [
+                    "Cung cấp nguyên liệu cho chế biến và xuất khẩu.",
+                    "Cung cấp nước tưới tiêu cho trồng trọt.",
+                    "Cung cấp thịt, cá, trứng, sữa cho các nhà máy chế biến.",
+                    "Cung cấp nguồn thực phẩm giàu protein cho con người."
+                ],
+                answer: 3, // D
+                explanation: "Thủy sản là nguồn thực phẩm quan trọng giàu đạm (protein) dinh dưỡng cao, dễ tiêu hóa cho đời sống con người."
+            },
+            {
+                id: 3,
+                part: 1,
+                type: "single",
+                question: "Một trong những biểu hiện khi cá thiếu oxygen là nổi đầu nhiều trên mặt nước. Người nuôi cá nên xử lý như thế nào?",
+                options: [
+                    "Trồng bổ sung các loại rong, tảo.",
+                    "Sử dụng hệ thống nâng nhiệt, chiếu đèn hoặc sục khí.",
+                    "Bổ sung oxygen bằng cách sục khí, quạt nước.",
+                    "Bổ sung oxygen bằng hoà tan H2O2 (oxy già) vào nước để phân huỷ thành O2."
+                ],
+                answer: 2, // C
+                explanation: "Khi cá thiếu oxy, biện pháp trực tiếp và an toàn nhất là bật máy sục khí, quạt nước để tăng khả năng hòa tan oxy từ không khí vào nước."
+            },
+            {
+                id: 4,
+                part: 1,
+                type: "single",
+                question: "Động vật thủy sản nào sau đây thuộc nhóm động vật thân mềm?",
+                options: [
+                    "Tôm",
+                    "Cá trắm đen",
+                    "Mực nang",
+                    "Cá sấu"
+                ],
+                answer: 2, // C
+                explanation: "Mực nang thuộc lớp Chân đầu (Cephalopoda), ngành Động vật thân mềm (Mollusca)."
+            },
+            {
+                id: 5,
+                part: 1,
+                type: "single",
+                question: "Nếu phát hiện người dân dùng kích điện để khai thác cá trong khu vực bảo tồn, em nên làm gì?",
+                options: [
+                    "Tranh luận trực tiếp với người vi phạm.",
+                    "Quay video để đăng lên mạng xã hội.",
+                    "Bỏ qua vì không liên quan đến mình.",
+                    "Báo cáo chính quyền và cơ quan chức năng địa phương."
+                ],
+                answer: 3, // D
+                explanation: "Báo cáo cho cơ quan chức năng địa phương là hành động đúng đắn và an toàn nhất để ngăn chặn hành vi vi phạm pháp luật bảo vệ nguồn lợi thủy sản."
+            },
+            {
+                id: 6,
+                part: 1,
+                type: "single",
+                question: "Mô hình chăn nuôi nào mà sử dụng robot vắt sữa bò tự động, khép kín hoàn toàn, sữa không tiếp xúc với không khí nên sữa được đảm bảo vệ sinh?",
+                options: [
+                    "Chăn nuôi theo tiêu chuẩn VietGAP.",
+                    "Chăn nuôi bán công nghiệp.",
+                    "Chăn nuôi công nghiệp.",
+                    "Chăn nuôi công nghệ cao."
+                ],
+                answer: 3, // D
+                explanation: "Ứng dụng tự động hóa, robot khép kín trong vắt sữa bò là đặc trưng điển hình của mô hình Chăn nuôi công nghệ cao."
+            },
+            {
+                id: 7,
+                part: 1,
+                type: "single",
+                question: "Tại sao trồng trọt công nghệ cao lại giúp nâng cao năng suất và chất lượng nông sản?",
+                options: [
+                    "Tăng lượng phân bón sử dụng trong sản xuất.",
+                    "Vì giảm chi phí và nhân công trong sản xuất.",
+                    "Vì chỉ sử dụng phân hóa học mà không dùng phân hữu cơ.",
+                    "Vì kiểm soát được môi trường và điều kiện sinh trưởng."
+                ],
+                answer: 3, // D
+                explanation: "Trồng trọt công nghệ cao chủ động kiểm soát nhiệt độ, độ ẩm, ánh sáng, dinh dưỡng theo đúng nhu cầu cây trồng, từ đó tối ưu năng suất và chất lượng."
+            },
+            {
+                id: 8,
+                part: 1,
+                type: "single",
+                question: "Thực trạng rừng nào dưới đây đang là vấn đề lo ngại ở nước ta hiện nay?",
+                options: [
+                    "Nạn cháy rừng, phá rừng và khai thác trái phép vẫn diễn ra.",
+                    "Đất rừng ngày càng giảm độ màu mỡ và khô cằn.",
+                    "Tỷ lệ che phủ rừng trồng tăng cao.",
+                    "Rừng đặc dụng đang phát triển nhanh."
+                ],
+                answer: 0, // A
+                explanation: "Cháy rừng, chặt phá rừng và khai thác gỗ/lâm sản trái phép vẫn là mối lo ngại hàng đầu làm suy giảm chất lượng và diện tích rừng tự nhiên."
+            },
+            {
+                id: 9,
+                part: 1,
+                type: "single",
+                question: "Mục đích việc tiêm phòng cho vật nuôi là gì?",
+                options: [
+                    "Giúp vật nuôi tăng năng suất",
+                    "Tăng trọng lượng cho vật nuôi.",
+                    "Phòng ngừa bệnh truyền nhiễm.",
+                    "Làm vật nuôi dễ thuần hóa."
+                ],
+                answer: 2, // C
+                explanation: "Tiêm vắc xin phòng bệnh giúp cơ thể vật nuôi chủ động sinh kháng thể chống lại các mầm bệnh truyền nhiễm nguy hiểm."
+            },
+            {
+                id: 10,
+                part: 1,
+                type: "single",
+                question: "Những hoạt động nào dưới đây có vai trò bảo vệ tài nguyên rừng?\n(1) Phòng chống sâu, bệnh hại rừng.\n(2) Trồng cây xanh trong các nhà máy, xí nghiệp, khu công nghiệp.\n(3) Tuyên truyền, giáo dục ý thức chấp hành pháp luật về lâm nghiệp.\n(4) Xây dựng và bảo vệ các khu bảo tồn thiên nhiên.\n(5) Tăng cường chăn thả gia súc trong rừng phòng hộ.\n(6) Tăng cường khai thác rừng triệt để.",
+                options: [
+                    "(1), (2), (3), (5).",
+                    "(1), (2), (3), (4).",
+                    "(1), (2), (3), (6).",
+                    "(1), (2), (4), (6)."
+                ],
+                answer: 1, // B
+                explanation: "Các hoạt động (1), (2), (3), (4) đều góp phần bảo vệ và phát triển tài nguyên rừng. Ý (5) chăn thả gia súc bừa bãi và (6) khai thác triệt để là phá hoại rừng."
+            },
+            {
+                id: 11,
+                part: 1,
+                type: "single",
+                question: "Sản phẩm nào dưới đây được chế biến từ sản phẩm trồng trọt?",
+                options: [
+                    "Tinh bột sắn.",
+                    "Sữa chua.",
+                    "Ruốc thịt.",
+                    "Lông vũ."
+                ],
+                answer: 0, // A
+                explanation: "Tinh bột sắn được chế biến từ củ sắn (khoai mì) - sản phẩm của ngành trồng trọt."
+            },
+            {
+                id: 12,
+                part: 1,
+                type: "single",
+                question: "Loại cây nào dưới đây thuộc loại cây nông nghiệp hàng năm?",
+                options: [
+                    "Vải thiều.",
+                    "Cao su.",
+                    "Lạc.",
+                    "Cà phê."
+                ],
+                answer: 2, // C
+                explanation: "Cây Lạc (đậu phụng) có chu kỳ sinh trưởng và thu hoạch trong vòng một năm (cây hàng năm). Vải, cao su, cà phê là cây lâu năm."
+            },
+            {
+                id: 13,
+                part: 1,
+                type: "single",
+                question: "Nhận định nào dưới đây là đúng về quy luật sinh trưởng, phát triển của cây rừng?",
+                options: [
+                    "Cây rừng có khả năng ra hoa kết quả ngay trong giai đoạn non.",
+                    "Cây rừng ra hoa, kết quả đạt số lượng nhiều và chất lượng cao nhất ở giai đoạn gần thành thục.",
+                    "Sinh trưởng chậm lại, tán cây định hình năng suất và chất lượng ổn định, ra hoa đậu quả mạnh nhất ở giai đoạn thành thục.",
+                    "Cây rừng bắt đầu ra hoa kết quả là dấu hiệu giai đoạn thành thục của cây."
+                ],
+                answer: 1, // B
+                explanation: "Ở giai đoạn gần thành thục (hoặc giai đoạn thành thục sung sức), cây rừng tập trung năng lượng sinh sản tốt nhất với năng suất hạt giống cao."
+            },
+            {
+                id: 14,
+                part: 1,
+                type: "single",
+                question: "Khi độ pH nước ao nhỏ hơn 6, biện pháp xử lý phù hợp là gì?",
+                options: [
+                    "Thay toàn bộ nước trong ao.",
+                    "Thêm phân chuồng vào ao.",
+                    "Thả thêm thực vật thủy sinh trong ao.",
+                    "Bón vôi để nâng độ pH phù hợp."
+                ],
+                answer: 3, // D
+                explanation: "pH < 6 là môi trường nước bị chua (acid). Bón vôi (CaCO3 hoặc Ca(OH)2) giúp trung hòa acid, nâng pH lên khoảng thích hợp (6.5 - 8.5)."
+            },
+            {
+                id: 15,
+                part: 1,
+                type: "single",
+                question: "Vì sao thức ăn thủy sản giữ vai trò quan trọng trong nuôi thủy sản?",
+                options: [
+                    "Giúp nước trong ao nuôi luôn sạch và vệ sinh.",
+                    "Cung cấp dinh dưỡng cho vật nuôi phát triển, ảnh hưởng trực tiếp đến năng suất và chất lượng của thủy sản.",
+                    "Giúp vật nuôi tăng sức đề kháng.",
+                    "Tăng khả năng sinh sản của thủy sản."
+                ],
+                answer: 1, // B
+                explanation: "Thức ăn chiếm tới 50-70% chi phí nuôi, cung cấp chất dinh dưỡng để động vật thủy sản sinh trưởng, quyết định năng suất cuối cùng."
+            },
+            {
+                id: 16,
+                part: 1,
+                type: "single",
+                question: "Nhận định nào sau đây là đúng khi nói về “Phân loại các nhóm thuỷ sản”?",
+                options: [
+                    "Cá hồi vân, cá tầm, cá chép, cá quả, cá rô phi là nhóm sống ở vùng ôn đới nước lạnh.",
+                    "Dựa vào đặc điểm cấu tạo, có thể phân loại thuỷ sản thành 3 nhóm là nhóm cá, nhóm bò sát, nhóm nhuyễn thể.",
+                    "Những loài thuỷ sản ăn thức ăn là động vật, thực vật và mùn bã hữu cơ thuộc nhóm thuỷ sản ăn thịt.",
+                    "Thuỷ sản bản địa là những loài thuỷ sản có nguồn gốc và phân bố trong môi trường tự nhiên ở khu vực địa lí xác định."
+                ],
+                answer: 3, // D
+                explanation: "Thủy sản bản địa (bản địa hóa) là loài sinh vật có nguồn gốc xuất xứ tự nhiên lâu đời tại vùng địa lý đó."
+            },
+            {
+                id: 17,
+                part: 1,
+                type: "single",
+                question: "Nhiệm vụ hàng đầu trong công tác bảo vệ rừng là gì?",
+                options: [
+                    "Xây dựng đội ngũ quản lí rừng phù hợp.",
+                    "Khai thác gỗ hợp lý.",
+                    "Ngăn chặn cháy rừng và khai thác rừng trái phép.",
+                    "Tuyên truyền, bảo vệ động vật quý hiếm trong rừng."
+                ],
+                answer: 2, // C
+                explanation: "Ngăn chặn giặc lửa (cháy rừng) và nạn 'lâm tặc' (khai thác trái phép) là nhiệm vụ cấp bách hàng đầu bảo vệ diện tích rừng hiện có."
+            },
+            {
+                id: 18,
+                part: 1,
+                type: "single",
+                question: "Loại thức ăn nào sau đây thuộc nhóm thức ăn thô khô?",
+                options: [
+                    "Bột cá",
+                    "Cám gạo.",
+                    "Rơm.",
+                    "Cỏ voi."
+                ],
+                answer: 2, // C
+                explanation: "Rơm lúa khô có hàm lượng xơ cao (>18%), độ ẩm thấp, thuộc nhóm thức ăn thô khô cho gia súc ăn cỏ."
+            },
+            {
+                id: 19,
+                part: 1,
+                type: "single",
+                question: "Một ao nuôi cá có diện tích 1 ha. Thả cá rô phi mật độ 20.000 con/ha. Sau 6 tháng nuôi, tỷ lệ sống là 85%. Tính số lượng cá sống còn trong ao trong 6 tháng?",
+                options: [
+                    "17.500 con.",
+                    "17.000 con.",
+                    "19.000 con.",
+                    "17.200 con."
+                ],
+                answer: 1, // B
+                explanation: "Số lượng cá sống = 20.000 con x 85% = 17.000 con."
+            },
+            {
+                id: 20,
+                part: 1,
+                type: "single",
+                question: "Phát biểu nào sai khi nói về xu hướng phát triển của thuỷ sản ở Việt Nam và trên thế giới?",
+                options: [
+                    "Áp dụng công nghệ cao để phát triển bền vững.",
+                    "Phát triển bền vững gắn với bảo vệ nguồn lợi thủy sản.",
+                    "Hướng tới nuôi trồng theo tiêu chuẩn VietGAP.",
+                    "Phát triển thủy sản bền vững cần giảm tỷ lệ nuôi, tăng tỷ lệ khai thác thủy sản."
+                ],
+                answer: 3, // D
+                explanation: "Phát triển thủy sản bền vững xu hướng hiện nay là TĂNG tỷ trọng nuôi trồng và GIẢM cường độ khai thác tự nhiên để phục hồi hệ sinh thái."
+            },
+            {
+                id: 21,
+                part: 1,
+                type: "single",
+                question: "Vì sao phải chọn giống tốt trong nuôi thủy sản?",
+                options: [
+                    "Để rút ngắn thời gian nuôi và tăng hiệu quả kinh tế.",
+                    "Để giảm số lượng thủy sản trong ao nuôi.",
+                    "Để giảm chi phí đầu tư trong nuôi thủy sản.",
+                    "Để giảm số lượng nước trong ao nuôi."
+                ],
+                answer: 0, // A
+                explanation: "Con giống tốt giúp cá tôm mau lớn, đồng đều, đề kháng bệnh tốt, từ đó rút ngắn chu kỳ nuôi và nâng cao lợi nhuận."
+            },
+            {
+                id: 22,
+                part: 1,
+                type: "single",
+                question: "Biện pháp nào sau đây không phải là kĩ thuật chăm sóc rừng sau khi trồng?",
+                options: [
+                    "Tỉa cành.",
+                    "Chặt phá rừng.",
+                    "Làm cỏ.",
+                    "Bón phân."
+                ],
+                answer: 1, // B
+                explanation: "Chặt phá rừng là hành vi phá hoại tài nguyên rừng, không phải là biện pháp kỹ thuật chăm sóc."
+            },
+            {
+                id: 23,
+                part: 1,
+                type: "single",
+                question: "Dựa vào thống kê diện tích trồng rừng giai đoạn 2007 - 2022 (Rừng sản xuất tăng nhanh, rừng phòng hộ & đặc dụng tăng chậm hoặc giữ nguyên), lựa chọn biện pháp phát triển rừng bền vững?",
+                options: [
+                    "Tiếp tục duy trì tình trạng trồng rừng sản xuất như biểu đồ trên.",
+                    "Cần chú trọng trồng để tăng diện tích rừng đặc dụng và rừng phòng hộ.",
+                    "Không cần tăng cường trồng rừng đặc dụng vì tình trạng đã hợp lý.",
+                    "Chỉ cần chú trọng trồng rừng sản xuất để cung cấp lâm sản."
+                ],
+                answer: 1, // B
+                explanation: "Cần nâng cao tỷ lệ rừng phòng hộ và đặc dụng để tăng cường khả năng bảo tồn đa dạng sinh học và phòng chống thiên tai."
+            },
+            {
+                id: 24,
+                part: 1,
+                type: "single",
+                question: "Vì sao nuôi thuỷ sản ven biển, hải đảo lại góp phần đảm bảo chủ quyền và an ninh Quốc gia?",
+                options: [
+                    "Vì người dân có thể nuôi trồng, đánh bắt thuỷ sản ngoài phạm vi lãnh thổ Quốc gia mình.",
+                    "Vì người dân chỉ được nuôi trồng, đánh bắt thủy sản trong phạm vi lãnh thổ của Quốc gia mình.",
+                    "Vì người dân không thể nuôi trồng, đánh bắt thuỷ sản trong phạm vi lãnh thổ Quốc gia mình.",
+                    "Vì người dân có thể nuôi trồng, đánh bắt thuỷ sản trong lẫn ngoài phạm vi lãnh thổ Quốc gia mình."
+                ],
+                answer: 1, // B
+                explanation: "Sự hiện diện thường xuyên của ngư dân nuôi trồng và khai thác thủy sản trong vùng biển chủ quyền tạo thành cột mốc sống khẳng định an ninh và chủ quyền biển đảo quốc gia."
+            },
+
+            // PART II: MULTI-PART TRUE/FALSE QUESTIONS (4 QUESTIONS)
+            {
+                id: 25,
+                part: 2,
+                type: "multi",
+                question: "Câu 1 (Phần II). Để cây rừng sinh trưởng phát triển tốt cần phải có các biện pháp kỹ thuật cơ bản. Đánh giá tính Đúng / Sai của các nhận định sau:",
+                subItems: [
+                    { key: "a", text: "Chọn giống phù hợp với từng vùng sinh thái ở từng địa phương.", answer: true, exp: "Đúng. Cây giống phải phù hợp thổ nhưỡng khí hậu vùng miền." },
+                    { key: "b", text: "Trồng cây với mật độ càng dày càng tốt.", answer: false, exp: "Sai. Trồng quá dày làm gia tăng sự cạnh tranh ánh sáng, dinh dưỡng, cây còi cọc." },
+                    { key: "c", text: "Làm đất kỹ thuật trước khi trồng rừng.", answer: true, exp: "Đúng. Làm đất tơi xốp giúp rễ bám sâu và phát triển." },
+                    { key: "d", text: "Không cần chăm sóc sau khi trồng rừng.", answer: false, exp: "Sai. Rừng mới trồng cần chăm sóc 3-5 năm (làm cỏ, xới đất, tỉa cành) mới đạt tỷ lệ sống cao." }
+                ]
+            },
+            {
+                id: 26,
+                part: 2,
+                type: "multi",
+                question: "Câu 2 (Phần II). Vào buổi sáng mùa hè, Bác A đi kiểm tra ao nuôi cá Rô phi quan sát thấy một số con cá bơi lờ đờ, bỏ ăn, lồi mắt, xuất huyết ở gốc vây. Hãy đánh giá các nhận định xử lý sau:",
+                subItems: [
+                    { key: "a", text: "Bệnh do liên cầu khuẩn Gram dương Streptococcus agalactiae gây ra.", answer: true, exp: "Đúng. Đây là các triệu chứng đặc trưng của bệnh do vi khuẩn Streptococcus trên cá rô phi." },
+                    { key: "b", text: "Tỉ lệ chết của cá trong ao nuôi nhiễm bệnh có thể từ 30% đến 70%, có trường hợp 100% nếu không điều trị kịp thời.", answer: true, exp: "Đúng. Bệnh có tốc độ lây lan nhanh và gây tử vong cao mùa nắng nóng." },
+                    { key: "c", text: "Cá chết do nhiễm bệnh không phải thu gom và xử lí theo quy định vì rất tốn kém.", answer: false, exp: "Sai. Cá chết phải thu gom, vôi hóa hoặc chôn lấp vôi bột để tránh làm lây lan mầm bệnh ra nguồn nước." },
+                    { key: "d", text: "Thời điểm nắng nóng, cho cá ăn bổ sung Betaglucan, Vitamin C, duy trì chất lượng nước để giảm stress.", answer: true, exp: "Đúng. Vitamin C và Betaglucan giúp tăng cường miễn dịch cho cá." }
+                ]
+            },
+            {
+                id: 27,
+                part: 2,
+                type: "multi",
+                question: "Câu 3 (Phần II). Đánh giá các phát biểu sau về lợi ích của nuôi thuỷ sản theo tiêu chuẩn VietGAP đối với cơ sở nuôi và người tiêu dùng:",
+                subItems: [
+                    { key: "a", text: "Tăng chi phí sản xuất đầu tư trong nuôi trồng thủy sản.", answer: false, exp: "Sai. VietGAP giúp tối ưu hóa lượng thức ăn, hóa chất, giảm tổn thất dịch bệnh, về lâu dài tiết kiệm chi phí." },
+                    { key: "b", text: "Người lao động được làm việc trong môi trường an toàn đảm bảo vệ sinh, nâng cao kĩ năng lao động.", answer: true, exp: "Đúng. VietGAP quy định rõ an toàn lao động cho công nhân." },
+                    { key: "c", text: "Người tiêu dùng biết rõ nguồn gốc thực phẩm, công bằng trong việc lựa chọn thực phẩm an toàn.", answer: true, exp: "Đúng. Sản phẩm VietGAP có truy xuất nguồn gốc rõ ràng." },
+                    { key: "d", text: "Cung cấp nguồn nguyên liệu đảm bảo, giảm chi phí kiểm tra, mở rộng cơ hội xuất khẩu.", answer: true, exp: "Đúng. Tiêu chuẩn VietGAP đáp ứng các hàng rào kỹ thuật quốc tế." }
+                ]
+            },
+            {
+                id: 28,
+                part: 2,
+                type: "multi",
+                question: "Câu 4 (Phần II). Dựa vào bảng yêu cầu nhiệt độ nước nuôi của thủy sản (Cá rô phi 25-30°C, Cá chép 23-28°C, Cá tầm 18-25°C, Tôm càng xanh 28-30°C). Hãy đánh giá các nhận định sau:",
+                subItems: [
+                    { key: "a", text: "Cá rô phi sinh trưởng phù hợp ở nhiệt độ từ 25°C đến 30°C.", answer: true, exp: "Đúng. Đúng theo khoảng nhiệt thích hợp trong bảng dữ liệu." },
+                    { key: "b", text: "Cá tầm chịu lạnh tốt hơn tôm càng xanh.", answer: true, exp: "Đúng. Giới hạn dưới của cá tầm là 5°C, tôm càng xanh là 22°C." },
+                    { key: "c", text: "Nhiệt độ ảnh hưởng trực tiếp đến hô hấp, tiêu hóa vì hầu hết động vật thủy sản là động vật hằng nhiệt.", answer: false, exp: "Sai. Hầu hết động vật thủy sản (cá, tôm) là động vật BIẾN NHIỆT (thay đổi theo nhiệt độ nước)." },
+                    { key: "d", text: "Tất cả các loài thủy sản đều yêu cầu nhiệt độ môi trường giống nhau.", answer: false, exp: "Sai. Mỗi loài có giới hạn sinh thái và khoảng nhiệt độ thích hợp riêng biệt." }
+                ]
+            }
+        ];
+
+        // SEEDED DUMMY PARTICIPANT DATA FOR REALISTIC SYSTEM FEELING
+        const INITIAL_STUDENTS = [
+            { id: "S01", name: "Nguyễn Văn An", class: "12A1", school: "THPT Chuyên Nguyễn Trãi", sbd: "120101", score: 9.5, timeSpent: "38:20", status: "Hoàn thành", date: "2026-08-20" },
+            { id: "S02", name: "Trần Thị Bích", class: "12A2", school: "THPT Lê Hồng Phong", sbd: "120102", score: 9.0, timeSpent: "41:15", status: "Hoàn thành", date: "2026-08-20" },
+            { id: "S03", name: "Lê Hoàng Nam", class: "12A1", school: "THPT Chuyên Nguyễn Trãi", sbd: "120103", score: 8.75, timeSpent: "43:50", status: "Hoàn thành", date: "2026-08-21" },
+            { id: "S04", name: "Phạm Minh Dung", class: "12A3", school: "THPT Chu Văn An", sbd: "120104", score: 7.8, timeSpent: "45:10", status: "Hoàn thành", date: "2026-08-21" },
+            { id: "S05", name: "Đỗ Quốc Việt", class: "12A2", school: "THPT Lê Hồng Phong", sbd: "120105", score: 6.5, timeSpent: "48:00", status: "Hoàn thành", date: "2026-08-21" },
+            { id: "S06", name: "Vũ Thanh Hà", class: "12A4", school: "THPT Kim Liên", sbd: "120106", score: 0, timeSpent: "--", status: "Đang làm", date: "2026-08-21" }
+        ];
+
+        // APPLICATION MAIN CLASS
+        class ExamApp {
+            constructor() {
+                this.questions = JSON.parse(localStorage.getItem('agri_questions')) || DEFAULT_QUESTIONS;
+                this.results = JSON.parse(localStorage.getItem('agri_results')) || INITIAL_STUDENTS;
+                
+                this.currentStudent = null;
+                this.userAnswers = {}; // { qId: optionIndex (Part I) OR { a: true/false } (Part II) }
+                this.timerInterval = null;
+                this.timeRemaining = 50 * 60; // 50 mins in seconds
+                this.timeTotal = 50 * 60;
+                this.activeQuestionId = 1;
+                this.resultChart = null;
+                this.scoreDistChart = null;
+
+                this.init();
+            }
+
+            init() {
+                // Check if there is an unfinished attempt saved
+                const savedAttempt = localStorage.getItem('agri_current_attempt');
+                if (savedAttempt) {
+                    try {
+                        const parsed = JSON.parse(savedAttempt);
+                        this.currentStudent = parsed.student;
+                        this.userAnswers = parsed.answers || {};
+                        this.timeRemaining = parsed.timeRemaining || 50 * 60;
+                    } catch(e) {}
+                }
+
+                this.renderStatsTable();
+                this.renderLeaderboard();
+                this.updateQuestionCountInfo();
+            }
+
+            updateQuestionCountInfo() {
+                const qCount = this.questions.length;
+                document.getElementById('info-count').innerText = `${qCount} Câu (Trắc nghiệm + Đúng/Sai)`;
+                document.getElementById('admin-q-count').innerText = qCount;
+            }
+
+            // NAVIGATION SYSTEM
+            hideAllViews() {
+                ['view-home', 'view-exam', 'view-result', 'view-stats', 'view-leaderboard'].forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                });
+            }
+
+            showHome() {
+                this.hideAllViews();
+                document.getElementById('view-home').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            switchTab(tab) {
+                this.hideAllViews();
+                if (tab === 'stats') {
+                    document.getElementById('view-stats').classList.remove('hidden');
+                    this.renderStatsTable();
+                } else if (tab === 'leaderboard') {
+                    document.getElementById('view-leaderboard').classList.remove('hidden');
+                    this.renderLeaderboard();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // EXAM INITIALIZATION
+            startExam(e) {
+                e.preventDefault();
+                const fullname = document.getElementById('input-fullname').value.trim();
+                const studentClass = document.getElementById('input-class').value.trim();
+                const sbd = document.getElementById('input-sbd').value.trim();
+                const school = document.getElementById('input-school').value.trim();
+
+                if (!fullname || !studentClass || !sbd || !school) {
+                    document.getElementById('form-error').classList.remove('hidden');
+                    return;
+                }
+                document.getElementById('form-error').classList.add('hidden');
+
+                this.currentStudent = { name: fullname, class: studentClass, sbd: sbd, school: school };
+                
+                // Set UI headers
+                document.getElementById('exam-student-name').innerText = fullname;
+                document.getElementById('exam-student-class').innerText = studentClass + " - SBD: " + sbd;
+                document.getElementById('exam-student-school').innerText = school;
+
+                // Reset answers if fresh test
+                if (!localStorage.getItem('agri_current_attempt')) {
+                    this.userAnswers = {};
+                    this.timeRemaining = 50 * 60;
+                }
+
+                this.hideAllViews();
+                document.getElementById('view-exam').classList.remove('hidden');
+                
+                this.renderQuestions();
+                this.renderNavigationGrid();
+                this.startTimer();
+                this.updateAnswerProgress();
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // TIMER SYSTEM
+            startTimer() {
+                clearInterval(this.timerInterval);
+                this.updateTimerDisplay();
+
+                this.timerInterval = setInterval(() => {
+                    this.timeRemaining--;
+                    this.updateTimerDisplay();
+
+                    // Save attempt state periodically
+                    this.saveAttemptState();
+
+                    if (this.timeRemaining <= 0) {
+                        clearInterval(this.timerInterval);
+                        alert("⏱ Đã hết thời gian làm bài! Hệ thống sẽ tự động nộp bài của bạn.");
+                        this.executeSubmit();
+                    }
+                }, 1000);
+            }
+
+            updateTimerDisplay() {
+                const mins = Math.floor(this.timeRemaining / 60);
+                const secs = this.timeRemaining % 60;
+                const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                const timerEl = document.getElementById('timer-display');
+                const badgeEl = document.getElementById('timer-badge');
+                timerEl.innerText = formatted;
+
+                // Color Warning under 5 mins (300 secs)
+                if (this.timeRemaining < 300) {
+                    badgeEl.className = "flex items-center space-x-2 px-4 py-2 rounded-xl bg-rose-100 border border-rose-300 pulse-warning text-rose-700 font-bold";
+                } else {
+                    badgeEl.className = "flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-100 border border-slate-200";
+                }
+            }
+
+            saveAttemptState() {
+                if (this.currentStudent) {
+                    localStorage.setItem('agri_current_attempt', JSON.stringify({
+                        student: this.currentStudent,
+                        answers: this.userAnswers,
+                        timeRemaining: this.timeRemaining
+                    }));
+                }
+            }
+
+            // QUESTION RENDERING & LOGIC
+            renderQuestions() {
+                const container = document.getElementById('questions-container');
+                container.innerHTML = '';
+
+                this.questions.forEach((q, idx) => {
+                    const qCard = document.createElement('div');
+                    qCard.id = `q-card-${q.id}`;
+                    qCard.className = "bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 transition-all duration-200 hover:border-slate-300";
+
+                    if (q.part === 1) {
+                        // Single Choice Render
+                        let optionsHtml = '';
+                        const letters = ['A', 'B', 'C', 'D'];
+                        q.options.forEach((opt, optIdx) => {
+                            const isSelected = this.userAnswers[q.id] === optIdx;
+                            const activeClass = isSelected 
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-400/30' 
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+
+                            optionsHtml += `
+                                <button type="button" onclick="app.selectSingleAnswer(${q.id}, ${optIdx})" 
+                                    class="w-full text-left p-3.5 rounded-xl border font-medium text-sm transition-all flex items-start gap-3 ${activeClass}">
+                                    <span class="w-6 h-6 rounded-lg ${isSelected ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 border border-slate-300'} text-xs font-bold flex items-center justify-center shrink-0">
+                                        ${letters[optIdx]}
+                                    </span>
+                                    <span class="mt-0.5 leading-relaxed">${opt}</span>
+                                </button>
+                            `;
+                        });
+
+                        qCard.innerHTML = `
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                                    Câu ${idx + 1} (Phần I)
+                                </span>
+                            </div>
+                            <div class="text-base font-semibold text-slate-800 leading-relaxed">${q.question}</div>
+                            <div class="space-y-2.5 pt-2">${optionsHtml}</div>
+                        `;
+                    } else {
+                        // Multi Part True/False Render
+                        let subHtml = '';
+                        q.subItems.forEach((sub) => {
+                            const currentAns = this.userAnswers[q.id]?.[sub.key];
+                            const trueActive = currentAns === true ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-emerald-50';
+                            const falseActive = currentAns === false ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-rose-50';
+
+                            subHtml += `
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                                    <div class="text-sm font-medium text-slate-800 flex items-start gap-2 max-w-xl">
+                                        <span class="font-bold text-emerald-700">${sub.key})</span>
+                                        <span>${sub.text}</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2 shrink-0">
+                                        <button type="button" onclick="app.selectMultiAnswer(${q.id}, '${sub.key}', true)" 
+                                            class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${trueActive}">
+                                            ĐÚNG
+                                        </button>
+                                        <button type="button" onclick="app.selectMultiAnswer(${q.id}, '${sub.key}', false)" 
+                                            class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${falseActive}">
+                                            SAI
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+
+                        qCard.innerHTML = `
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wider bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+                                    Câu ${idx + 1} (Phần II - Đúng / Sai)
+                                </span>
+                            </div>
+                            <div class="text-base font-semibold text-slate-800 leading-relaxed">${q.question}</div>
+                            <div class="space-y-3 pt-2">${subHtml}</div>
+                        `;
+                    }
+
+                    container.appendChild(qCard);
+                });
+            }
+
+            selectSingleAnswer(qId, optIdx) {
+                this.userAnswers[qId] = optIdx;
+                this.renderQuestions();
+                this.renderNavigationGrid();
+                this.updateAnswerProgress();
+                this.saveAttemptState();
+            }
+
+            selectMultiAnswer(qId, subKey, boolVal) {
+                if (!this.userAnswers[qId]) {
+                    this.userAnswers[qId] = {};
+                }
+                this.userAnswers[qId][subKey] = boolVal;
+                this.renderQuestions();
+                this.renderNavigationGrid();
+                this.updateAnswerProgress();
+                this.saveAttemptState();
+            }
+
+            // NAVIGATION SHEET GRID
+            renderNavigationGrid() {
+                const gridP1 = document.getElementById('grid-part-1');
+                const gridP2 = document.getElementById('grid-part-2');
+                gridP1.innerHTML = '';
+                gridP2.innerHTML = '';
+
+                this.questions.forEach((q, idx) => {
+                    const isAnswered = this.isQuestionAnswered(q);
+                    const isCurrent = this.activeQuestionId === q.id;
+
+                    let btnColor = 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200';
+                    if (isAnswered) {
+                        btnColor = 'bg-emerald-500 text-white border-emerald-600 shadow-sm';
+                    }
+                    if (isCurrent) {
+                        btnColor += ' ring-2 ring-amber-400 ring-offset-1 font-extrabold';
+                    }
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `h-9 rounded-lg border text-xs font-bold transition flex items-center justify-center ${btnColor}`;
+                    btn.innerText = idx + 1;
+                    btn.onclick = () => this.scrollToQuestion(q.id);
+
+                    if (q.part === 1) {
+                        gridP1.appendChild(btn);
+                    } else {
+                        gridP2.appendChild(btn);
+                    }
+                });
+            }
+
+            isQuestionAnswered(q) {
+                if (q.part === 1) {
+                    return this.userAnswers[q.id] !== undefined;
+                } else {
+                    const ansObj = this.userAnswers[q.id];
+                    if (!ansObj) return false;
+                    // Fully or partially answered check
+                    return Object.keys(ansObj).length === q.subItems.length;
+                }
+            }
+
+            updateAnswerProgress() {
+                let answeredCount = 0;
+                this.questions.forEach(q => {
+                    if (this.isQuestionAnswered(q)) answeredCount++;
+                });
+
+                const total = this.questions.length;
+                const unanswered = total - answeredCount;
+                const pct = Math.round((answeredCount / total) * 100);
+
+                document.getElementById('stats-answered').innerText = answeredCount;
+                document.getElementById('stats-total').innerText = total;
+                document.getElementById('stats-unanswered').innerText = unanswered;
+                document.getElementById('stats-percent').innerText = `${pct}%`;
+                document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+            }
+
+            scrollToQuestion(qId) {
+                this.activeQuestionId = qId;
+                this.renderNavigationGrid();
+                const el = document.getElementById(`q-card-${qId}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            // RESET DIALOG & ACTIONS
+            confirmReset() {
+                document.getElementById('reset-modal').classList.remove('hidden');
+            }
+
+            closeResetModal() {
+                document.getElementById('reset-modal').classList.add('hidden');
+            }
+
+            executeReset() {
+                this.closeResetModal();
+                this.userAnswers = {};
+                this.timeRemaining = 50 * 60;
+                this.activeQuestionId = 1;
+                this.renderQuestions();
+                this.renderNavigationGrid();
+                this.updateAnswerProgress();
+                this.saveAttemptState();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // SUBMIT DIALOG & SCORING
+            confirmSubmit() {
+                let unanswered = 0;
+                this.questions.forEach(q => {
+                    if (!this.isQuestionAnswered(q)) unanswered++;
+                });
+
+                document.getElementById('modal-unanswered-count').innerText = unanswered;
+                document.getElementById('submit-modal').classList.remove('hidden');
+            }
+
+            closeSubmitModal() {
+                document.getElementById('submit-modal').classList.add('hidden');
+            }
+
+            executeSubmit() {
+                this.closeSubmitModal();
+                clearInterval(this.timerInterval);
+                localStorage.removeItem('agri_current_attempt');
+
+                // Calculate Score according to THPT Ministry guidelines
+                let totalScore = 0;
+                let totalSubItemsCorrect = 0;
+                let totalSubItemsWrong = 0;
+                let totalSubItemsBlank = 0;
+
+                this.questions.forEach(q => {
+                    if (q.part === 1) {
+                        const userOpt = this.userAnswers[q.id];
+                        if (userOpt === undefined) {
+                            totalSubItemsBlank++;
+                        } else if (userOpt === q.answer) {
+                            totalScore += 0.25; // Part I: 24 questions * 0.25 = 6.0 pts
+                            totalSubItemsCorrect++;
+                        } else {
+                            totalSubItemsWrong++;
+                        }
+                    } else {
+                        // Part II: 4 questions * 1.0 pt max each = 4.0 pts
+                        const ansObj = this.userAnswers[q.id] || {};
+                        let matchCount = 0;
+                        
+                        q.subItems.forEach(sub => {
+                            const val = ansObj[sub.key];
+                            if (val === undefined) {
+                                totalSubItemsBlank++;
+                            } else if (val === sub.answer) {
+                                matchCount++;
+                                totalSubItemsCorrect++;
+                            } else {
+                                totalSubItemsWrong++;
+                            }
+                        });
+
+                        // Score curve for Part II sub-items (1.0 pt max per question)
+                        if (matchCount === 1) totalScore += 0.10;
+                        else if (matchCount === 2) totalScore += 0.25;
+                        else if (matchCount === 3) totalScore += 0.50;
+                        else if (matchCount === 4) totalScore += 1.00;
+                    }
+                });
+
+                totalScore = Math.min(10, Math.round(totalScore * 100) / 100);
+
+                const timeSpentSecs = this.timeTotal - this.timeRemaining;
+                const timeSpentStr = `${Math.floor(timeSpentSecs / 60)} phút ${timeSpentSecs % 60} giây`;
+
+                // Record result in history
+                const resultRecord = {
+                    id: 'S' + Date.now().toString().slice(-4),
+                    name: this.currentStudent.name,
+                    class: this.currentStudent.class,
+                    school: this.currentStudent.school,
+                    sbd: this.currentStudent.sbd,
+                    score: totalScore,
+                    timeSpent: timeSpentStr,
+                    status: "Hoàn thành",
+                    date: new Date().toISOString().split('T')[0]
+                };
+
+                this.results.unshift(resultRecord);
+                localStorage.setItem('agri_results', JSON.stringify(this.results));
+
+                this.displayResultScreen(totalScore, totalSubItemsCorrect, totalSubItemsWrong, totalSubItemsBlank, timeSpentStr);
+            }
+
+            // DISPLAY RESULT VIEW
+            displayResultScreen(score, correct, wrong, blank, timeSpentStr) {
+                this.hideAllViews();
+                document.getElementById('view-result').classList.remove('hidden');
+
+                document.getElementById('result-student-info').innerText = `${this.currentStudent.name} - Lớp ${this.currentStudent.class} (${this.currentStudent.school})`;
+                document.getElementById('result-score').innerHTML = `${score.toFixed(2)}<span class="text-2xl text-white/80 font-normal">/10</span>`;
+                
+                document.getElementById('res-total-q').innerText = this.questions.length;
+                document.getElementById('res-correct-q').innerText = correct;
+                document.getElementById('res-wrong-q').innerText = wrong;
+                document.getElementById('res-time-spent').innerText = timeSpentStr;
+
+                document.getElementById('chart-correct-count').innerText = correct;
+                document.getElementById('chart-wrong-count').innerText = wrong;
+                document.getElementById('chart-blank-count').innerText = blank;
+
+                // Automated feedback tier
+                let feedback = "";
+                let emoji = "🎉";
+                if (score >= 9.0) {
+                    feedback = "Xuất sắc! Em đã nắm vững toàn bộ kiến thức môn Công Nghệ Nông Nghiệp.";
+                    emoji = "🏆";
+                } else if (score >= 8.0) {
+                    feedback = "Rất tốt! Em đạt điểm cao, hãy tiếp tục duy trì phong độ này.";
+                    emoji = "🌟";
+                } else if (score >= 6.5) {
+                    feedback = "Khá tốt! Em đã nắm cơ bản kiến thức, cần củng cố thêm các phần Nông nghiệp công nghệ cao.";
+                    emoji = "👍";
+                } else if (score >= 5.0) {
+                    feedback = "Đạt trung bình. Em nên ôn tập thêm các câu hỏi định hướng kỹ thuật và phòng dịch.";
+                    emoji = "📚";
+                } else {
+                    feedback = "Chưa đạt. Em hãy rà soát lại lý thuyết và luyện tập thêm đề mẫu nhé.";
+                    emoji = "💪";
+                }
+                document.getElementById('result-evaluation-text').innerText = `"${feedback}"`;
+                document.getElementById('result-badge-emoji').innerText = emoji;
+
+                // Render Result Donut Chart
+                this.renderResultChart(correct, wrong, blank);
+                this.renderReviewQuestions();
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            renderResultChart(correct, wrong, blank) {
+                const ctx = document.getElementById('resultChart').getContext('2d');
+                if (this.resultChart) this.resultChart.destroy();
+
+                this.resultChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Đúng', 'Sai', 'Bỏ trống'],
+                        datasets: [{
+                            data: [correct, wrong, blank],
+                            backgroundColor: ['#22c55e', '#ef4444', '#cbd5e1'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // DETAILED ANSWER REVIEW MODE
+            showReviewMode() {
+                const container = document.getElementById('review-container');
+                container.classList.toggle('hidden');
+                if (!container.classList.contains('hidden')) {
+                    container.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            renderReviewQuestions() {
+                const list = document.getElementById('review-questions-list');
+                list.innerHTML = '';
+
+                this.questions.forEach((q, idx) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3";
+
+                    if (q.part === 1) {
+                        const userOpt = this.userAnswers[q.id];
+                        const isCorrect = userOpt === q.answer;
+                        const letters = ['A', 'B', 'C', 'D'];
+
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-xs uppercase tracking-wider ${isCorrect ? 'text-emerald-700 bg-emerald-100' : 'text-rose-700 bg-rose-100'} px-2.5 py-1 rounded-md">
+                                    Câu ${idx + 1}: ${isCorrect ? '✅ ĐÚNG' : '❌ SAI'}
+                                </span>
+                            </div>
+                            <div class="font-semibold text-slate-800 text-sm">${q.question}</div>
+                            <div class="space-y-1 text-xs">
+                                <p class="text-slate-600">Đáp án của bạn: <b class="${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${userOpt !== undefined ? letters[userOpt] + '. ' + q.options[userOpt] : 'Chưa chọn'}</b></p>
+                                <p class="text-emerald-700 font-bold">Đáp án chuẩn: ${letters[q.answer]}. ${q.options[q.answer]}</p>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 space-y-1">
+                                <span class="font-bold text-emerald-800"><i class="fa-solid fa-lightbulb text-amber-500"></i> Lời giải chi tiết:</span>
+                                <p>${q.explanation}</p>
+                            </div>
+                        `;
+                    } else {
+                        const ansObj = this.userAnswers[q.id] || {};
+                        let subReviewHtml = '';
+
+                        q.subItems.forEach(sub => {
+                            const userVal = ansObj[sub.key];
+                            const isMatch = userVal === sub.answer;
+                            subReviewHtml += `
+                                <div class="p-2.5 rounded-lg ${isMatch ? 'bg-emerald-50/60 border border-emerald-200' : 'bg-rose-50/60 border border-rose-200'} text-xs space-y-1">
+                                    <div class="flex justify-between font-medium text-slate-800">
+                                        <span><b>${sub.key})</b> ${sub.text}</span>
+                                        <span>${isMatch ? '✅ Đúng' : '❌ Sai'}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500">
+                                        Lựa chọn: <b>${userVal === true ? 'ĐÚNG' : userVal === false ? 'SAI' : 'Bỏ trống'}</b> | Đáp án: <b class="text-emerald-700">${sub.answer ? 'ĐÚNG' : 'SAI'}</b>
+                                    </div>
+                                    <div class="text-[11px] text-slate-600 italic">💡 ${sub.exp}</div>
+                                </div>
+                            `;
+                        });
+
+                        card.innerHTML = `
+                            <div class="font-bold text-xs uppercase text-teal-700 bg-teal-100 px-2.5 py-1 rounded-md inline-block">
+                                Câu ${idx + 1} (Phần II - Đúng / Sai)
+                            </div>
+                            <div class="font-semibold text-slate-800 text-sm">${q.question}</div>
+                            <div class="space-y-2">${subReviewHtml}</div>
+                        `;
+                    }
+
+                    list.appendChild(card);
+                });
+            }
+
+            resetToHome() {
+                this.currentStudent = null;
+                this.userAnswers = {};
+                this.showHome();
+            }
+
+            // STATS & LEADERBOARD RENDERING
+            renderStatsTable() {
+                const tbody = document.getElementById('stats-table-body');
+                tbody.innerHTML = '';
+
+                let completedCount = 0;
+                let activeCount = 0;
+                let scoreSum = 0;
+
+                this.results.forEach((st, idx) => {
+                    if (st.status === "Hoàn thành") {
+                        completedCount++;
+                        scoreSum += st.score;
+                    } else {
+                        activeCount++;
+                    }
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition text-xs sm:text-sm";
+                    tr.innerHTML = `
+                        <td class="p-3.5 font-bold text-slate-400">${idx + 1}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${st.name}</td>
+                        <td class="p-3.5">${st.class}</td>
+                        <td class="p-3.5 text-slate-500">${st.sbd}</td>
+                        <td class="p-3.5 text-slate-500">${st.school}</td>
+                        <td class="p-3.5 font-extrabold text-emerald-600">${st.score.toFixed(1)}</td>
+                        <td class="p-3.5 text-slate-500">${st.timeSpent}</td>
+                        <td class="p-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${st.status === 'Hoàn thành' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${st.status}
+                            </span>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById('stat-total-students').innerText = this.results.length;
+                document.getElementById('stat-completed-students').innerText = completedCount;
+                document.getElementById('stat-active-students').innerText = activeCount;
+                document.getElementById('stat-avg-score').innerText = completedCount ? (scoreSum / completedCount).toFixed(2) : "0.0";
+            }
+
+            filterStatsTable() {
+                const query = document.getElementById('stats-search-input').value.toLowerCase();
+                const statusFilter = document.getElementById('stats-filter-status').value;
+                const rows = document.querySelectorAll('#stats-table-body tr');
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    const matchesQuery = text.includes(query);
+                    const matchesStatus = statusFilter === 'all' || text.includes(statusFilter.toLowerCase());
+
+                    if (matchesQuery && matchesStatus) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+
+            sortStatsTable(field) {
+                if (field === 'score') {
+                    this.results.sort((a, b) => b.score - a.score);
+                    this.renderStatsTable();
+                }
+            }
+
+            renderLeaderboard() {
+                const tbody = document.getElementById('leaderboard-table-body');
+                tbody.innerHTML = '';
+
+                // Filter finished and sort by Score DESC then Time ASC
+                const sorted = [...this.results]
+                    .filter(r => r.status === "Hoàn thành")
+                    .sort((a, b) => b.score - a.score);
+
+                sorted.forEach((st, idx) => {
+                    let rankBadge = `<span class="font-bold text-slate-500">${idx + 1}</span>`;
+                    if (idx === 0) rankBadge = `<span class="text-xl">🥇</span>`;
+                    if (idx === 1) rankBadge = `<span class="text-xl">🥈</span>`;
+                    if (idx === 2) rankBadge = `<span class="text-xl">🥉</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-amber-50/40 transition text-xs sm:text-sm";
+                    tr.innerHTML = `
+                        <td class="p-3.5 text-center">${rankBadge}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${st.name}</td>
+                        <td class="p-3.5">${st.class}</td>
+                        <td class="p-3.5 text-slate-500">${st.school}</td>
+                        <td class="p-3.5 text-center font-black text-amber-600 text-base">${st.score.toFixed(1)}</td>
+                        <td class="p-3.5 text-center text-slate-500">${st.timeSpent}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            exportStatsToCSV() {
+                let csv = 'STT,Ho ten,Lop,SBD,Truong,Diem,Thoi gian,Trang thai\n';
+                this.results.forEach((r, i) => {
+                    csv += `${i + 1},"${r.name}","${r.class}","${r.sbd}","${r.school}",${r.score},"${r.timeSpent}","${r.status}"\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'thong_ke_thi_thu_cong_nghe.csv';
+                a.click();
+            }
+
+            // ADMIN & QUESTION MANAGEMENT MODAL
+            openAdminModal() {
+                document.getElementById('admin-modal').classList.remove('hidden');
+                this.renderAdminOverview();
+                this.renderAdminQuestions();
+            }
+
+            closeAdminModal() {
+                document.getElementById('admin-modal').classList.add('hidden');
+            }
+
+            switchAdminTab(tab) {
+                if (tab === 'overview') {
+                    document.getElementById('admin-tab-overview').classList.remove('hidden');
+                    document.getElementById('admin-tab-bank').classList.add('hidden');
+                    document.getElementById('admin-tab-overview-btn').className = "pb-3 text-sm font-bold border-b-2 border-emerald-600 text-emerald-600";
+                    document.getElementById('admin-tab-bank-btn').className = "pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+                } else {
+                    document.getElementById('admin-tab-overview').classList.add('hidden');
+                    document.getElementById('admin-tab-bank').classList.remove('hidden');
+                    document.getElementById('admin-tab-bank-btn').className = "pb-3 text-sm font-bold border-b-2 border-emerald-600 text-emerald-600";
+                    document.getElementById('admin-tab-overview-btn').className = "pb-3 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+                }
+            }
+
+            renderAdminOverview() {
+                const completed = this.results.filter(r => r.status === "Hoàn thành");
+                if (completed.length === 0) return;
+
+                const scores = completed.map(r => r.score);
+                const passCount = scores.filter(s => s >= 5.0).length;
+                const passRate = Math.round((passCount / completed.length) * 100);
+
+                document.getElementById('admin-pass-rate').innerText = `${passRate}%`;
+                document.getElementById('admin-high-score').innerText = Math.max(...scores).toFixed(1);
+                document.getElementById('admin-low-score').innerText = Math.min(...scores).toFixed(1);
+
+                // Score Distribution Bins (0-4.9, 5-6.4, 6.5-7.9, 8-8.9, 9-10)
+                const bins = [0, 0, 0, 0, 0];
+                scores.forEach(s => {
+                    if (s < 5.0) bins[0]++;
+                    else if (s < 6.5) bins[1]++;
+                    else if (s < 8.0) bins[2]++;
+                    else if (s < 9.0) bins[3]++;
+                    else bins[4]++;
+                });
+
+                const ctx = document.getElementById('scoreDistChart').getContext('2d');
+                if (this.scoreDistChart) this.scoreDistChart.destroy();
+
+                this.scoreDistChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['0 – 4.9', '5.0 – 6.4', '6.5 – 7.9', '8.0 – 8.9', '9.0 – 10'],
+                        datasets: [{
+                            label: 'Số học sinh',
+                            data: bins,
+                            backgroundColor: '#16a34a',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                    }
+                });
+            }
+
+            renderAdminQuestions() {
+                const container = document.getElementById('admin-questions-list');
+                container.innerHTML = '';
+
+                this.questions.forEach((q, idx) => {
+                    const item = document.createElement('div');
+                    item.className = "p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2 flex justify-between items-start gap-4";
+                    item.innerHTML = `
+                        <div class="space-y-1">
+                            <span class="font-bold text-slate-500">Câu ${idx + 1} (${q.part === 1 ? 'Trắc nghiệm đơn' : 'Đúng / Sai'})</span>
+                            <div class="font-semibold text-slate-800">${q.question}</div>
+                            <div class="text-slate-500">Lời giải: ${q.explanation || 'Đã có giải thích chuẩn.'}</div>
+                        </div>
+                        <button onclick="app.deleteQuestion(${q.id})" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg font-bold shrink-0">
+                            Xóa
+                        </button>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            deleteQuestion(qId) {
+                if (confirm('Bạn có chắc chắn muốn xóa câu hỏi này khỏi đề thi?')) {
+                    this.questions = this.questions.filter(q => q.id !== qId);
+                    localStorage.setItem('agri_questions', JSON.stringify(this.questions));
+                    this.renderAdminQuestions();
+                    this.updateQuestionCountInfo();
+                }
+            }
+
+            resetDefaultQuestions() {
+                if (confirm('Khôi phục toàn bộ 28 câu hỏi gốc môn Công Nghệ Nông Nghiệp?')) {
+                    this.questions = DEFAULT_QUESTIONS;
+                    localStorage.setItem('agri_questions', JSON.stringify(this.questions));
+                    this.renderAdminQuestions();
+                    this.updateQuestionCountInfo();
+                }
+            }
+        }
+
+        // Global App Singleton Instance
+        let app;
+        window.onload = function() {
+            app = new ExamApp();
+        };
+    </script>
+</body>
+</html>
